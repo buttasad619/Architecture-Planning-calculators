@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>High-Accuracy Project Timeline</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; overflow: hidden; } /* Lock scroll initially */
+
+        /* Blue Animation Selection */
+        .route-btn { cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); border: 2px solid transparent; }
+        .route-btn.active { border-color: #2563eb; background-color: #eff6ff; color: #2563eb; }
+        
+        /* Timeline Styling */
+        .timeline-line { width: 2px; background: #334155; position: absolute; left: 19px; top: 10px; bottom: 10px; z-index: 0; }
+        .step-node { z-index: 10; transition: all 0.5s ease; }
+        .step-node.completed { background-color: #2563eb; border-color: #2563eb; box-shadow: 0 0 15px rgba(37, 99, 235, 0.4); }
+        
+        /* Pulse for current stage */
+        .pulse-blue { animation: pulse-b 2s infinite; }
+        @keyframes pulse-b {
+            0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.5); }
+            70% { box-shadow: 0 0 0 10px rgba(37, 99, 235, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+        }
+
+        /* Modal Blur Effect */
+        #main-content.blurred { filter: blur(8px); pointer-events: none; user-select: none; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+
+    <div id="info-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-8 border border-slate-100">
+            <div class="text-center mb-6">
+                <div class="bg-blue-600 w-12 h-12 rounded-2xl flex items-center justify-center mx-auto mb-4 text-white">
+                    <i data-lucide="unlock"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-800">Unlock Timeline Planner</h2>
+                <p class="text-slate-500 text-sm mt-2">Enter your details to generate your project schedule</p>
+            </div>
+            
+            <form id="lead-form" class="space-y-4">
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 ml-1">Full Name</label>
+                    <input type="text" id="name" required class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none transition-all text-slate-700">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 ml-1">Phone Number</label>
+                    <input type="tel" id="phone" required class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none transition-all text-slate-700">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 ml-1">Email Address</label>
+                    <input type="email" id="email" required class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none transition-all text-slate-700">
+                </div>
+                
+                <div class="flex gap-3 pt-2">
+                    <div class="pt-1">
+                        <input type="checkbox" id="privacy" required class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer">
+                    </div>
+                    <label for="privacy" class="text-[11px] text-slate-500 leading-snug cursor-pointer">
+                        I agree to the UK Privacy Policy and I consent to my details being used to contact me about quotes and marketing. You can withdraw consent at any time.
+                    </label>
+                </div>
+
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-2xl transition-all shadow-lg shadow-blue-200 mt-4 flex items-center justify-center gap-2">
+                    Start Planning
+                    <i data-lucide="arrow-right" size="18"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div id="main-content" class="p-4 md:p-12 blurred">
+        <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <div class="bg-white rounded-3xl shadow-xl p-8 border border-slate-100 h-fit">
+                <div class="flex items-center gap-3 mb-8">
+                    <div class="bg-blue-600 p-2 rounded-lg text-white">
+                        <i data-lucide="timer"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-800">Timeline Planner</h2>
+                </div>
+
+                <div class="space-y-8">
+                    <div>
+                        <label class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3 block">Planning Route</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button onclick="updateStep('route', 'pd')" id="route-pd" class="route-btn active p-4 rounded-2xl bg-slate-50 flex flex-col items-center gap-2">
+                                <i data-lucide="zap" size="20"></i>
+                                <span class="font-bold text-sm">Permitted Dev.</span>
+                            </button>
+                            <button onclick="updateStep('route', 'full')" id="route-full" class="route-btn p-4 rounded-2xl bg-slate-50 flex flex-col items-center gap-2">
+                                <i data-lucide="file-text" size="20"></i>
+                                <span class="font-bold text-sm">Full Planning</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3 block">Project Scope</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="updateStep('scope', 'remodel')" id="scope-remodel" class="route-btn p-3 rounded-xl bg-slate-50 text-xs font-bold">Remodel</button>
+                            <button onclick="updateStep('scope', 'loft')" id="scope-loft" class="route-btn p-3 rounded-xl bg-slate-50 text-xs font-bold">Loft</button>
+                            <button onclick="updateStep('scope', 'extension')" id="scope-extension" class="route-btn active p-3 rounded-xl bg-slate-50 text-xs font-bold">Extension</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between mb-4">
+                            <label class="text-xs font-bold text-slate-400 uppercase tracking-widest">Risk Buffer (Delays)</label>
+                            <span class="text-blue-600 font-bold" id="buffer-label">0%</span>
+                        </div>
+                        <input type="range" min="0" max="40" step="10" value="0" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600" oninput="updateStep('buffer', this.value)">
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 rounded-3xl shadow-2xl p-8 text-white flex flex-col justify-between border border-slate-800">
+                <div>
+                    <div class="flex justify-between items-start mb-10">
+                        <div>
+                            <h3 class="text-slate-500 font-bold text-xs uppercase tracking-widest mb-1">Total Estimated Time</h3>
+                            <div class="text-4xl font-bold" id="total-weeks">16–22 Weeks</div>
+                        </div>
+                        <div class="bg-blue-600/20 text-blue-400 px-4 py-2 rounded-xl border border-blue-500/30 text-right">
+                            <div class="text-[10px] font-bold uppercase tracking-tight">Est. Completion</div>
+                            <div class="font-bold" id="completion-date">Sept 2026</div>
+                        </div>
+                    </div>
+
+                    <div class="relative space-y-10 ml-2">
+                        <div class="timeline-line"></div>
+
+                        <div class="relative flex gap-6 items-start">
+                            <div class="step-node completed w-10 h-10 rounded-full border-2 bg-slate-900 flex items-center justify-center">
+                                <i data-lucide="pen-tool" size="16" class="text-white"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white leading-none mb-1">Concept & Survey</h4>
+                                <p class="text-sm text-slate-400" id="time-survey">2–4 weeks</p>
+                            </div>
+                        </div>
+
+                        <div class="relative flex gap-6 items-start">
+                            <div id="node-planning" class="step-node w-10 h-10 rounded-full border-2 bg-slate-900 flex items-center justify-center">
+                                <i data-lucide="landmark" size="16" class="text-slate-500"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white leading-none mb-1">Planning Approval</h4>
+                                <p class="text-sm text-slate-400" id="time-planning">Fast-track (PD)</p>
+                            </div>
+                        </div>
+
+                        <div class="relative flex gap-6 items-start">
+                            <div id="node-build" class="step-node w-10 h-10 rounded-full border-2 bg-slate-900 flex items-center justify-center pulse-blue">
+                                <i data-lucide="hammer" size="16" class="text-slate-500"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white leading-none mb-1">Construction Phase</h4>
+                                <p class="text-sm text-slate-400" id="time-build">12–16 weeks</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="mt-12 group w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-5 rounded-2xl flex items-center justify-center gap-3 transition-all hover:shadow-[0_0_20px_rgba(37,99,235,0.4)]">
+                    Start your project timeline plan
+                    <i data-lucide="arrow-right" class="group-hover:translate-x-1 transition-transform"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // MODAL FORM HANDLING
+        document.getElementById('lead-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // In a real app, you would send data to your server here
+            
+            // Reveal Calculator
+            document.getElementById('info-modal').classList.add('hidden');
+            document.getElementById('main-content').classList.remove('blurred');
+            document.body.style.overflow = 'auto'; // Re-enable scrolling
+            
+            lucide.createIcons();
+        });
+
+        // CALCULATOR LOGIC
+        let state = {
+            route: 'pd',
+            scope: 'extension',
+            buffer: 0
+        };
+
+        const baseData = {
+            remodel: { survey: [1, 2], build: [6, 10] },
+            loft: { survey: [2, 4], build: [8, 12] },
+            extension: { survey: [2, 4], build: [12, 16] }
+        };
+
+        function updateStep(key, value) {
+            state[key] = value;
+            
+            if (key === 'route' || key === 'scope') {
+                const prefix = key === 'route' ? 'route-' : 'scope-';
+                document.querySelectorAll(`[id^="${prefix}"]`).forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                document.getElementById(prefix + value).classList.add('active');
+            }
+
+            if (key === 'buffer') {
+                document.getElementById('buffer-label').innerText = value + '%';
+            }
+
+            render();
+        }
+
+        function render() {
+            const bufferMult = 1 + (parseInt(state.buffer) / 100);
+            
+            const survey = baseData[state.scope].survey;
+            const planning = state.route === 'full' ? [8, 12] : [0, 2];
+            const build = baseData[state.scope].build;
+
+            const calc = (range) => [Math.round(range[0] * bufferMult), Math.round(range[1] * bufferMult)];
+            
+            const fSurvey = calc(survey);
+            const fPlanning = calc(planning);
+            const fBuild = calc(build);
+
+            document.getElementById('time-survey').innerText = `${fSurvey[0]}–${fSurvey[1]} weeks`;
+            document.getElementById('time-planning').innerText = state.route === 'full' ? `${fPlanning[0]}–${fPlanning[1]} weeks` : "Fast-track (PD)";
+            document.getElementById('time-build').innerText = `${fBuild[0]}–${fBuild[1]} weeks`;
+
+            const totalMin = fSurvey[0] + fPlanning[0] + fBuild[0];
+            const totalMax = fSurvey[1] + fPlanning[1] + fBuild[1];
+            document.getElementById('total-weeks').innerText = `${totalMin}–${totalMax} Weeks`;
+
+            const planNode = document.getElementById('node-planning');
+            const buildNode = document.getElementById('node-build');
+
+            if (state.route === 'full') {
+                planNode.classList.add('completed');
+                planNode.querySelector('i').classList.replace('text-slate-500', 'text-white');
+            } else {
+                planNode.classList.remove('completed');
+                planNode.querySelector('i').classList.replace('text-white', 'text-slate-500');
+            }
+
+            const compDate = new Date();
+            compDate.setDate(compDate.getDate() + (totalMax * 7));
+            const options = { month: 'short', year: 'numeric' };
+            document.getElementById('completion-date').innerText = compDate.toLocaleDateString('en-GB', options);
+
+            lucide.createIcons();
+        }
+
+        // Initialize
+        lucide.createIcons();
+        render();
+    </script>
+</body>
+</html>

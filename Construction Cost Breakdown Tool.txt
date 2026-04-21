@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cost Breakdown Widget</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+
+        /* Blue Selection Animation */
+        .complexity-btn { cursor: pointer; transition: all 0.3s ease; border: 1px solid #e2e8f0; }
+        .complexity-btn.active { 
+            background-color: #2563eb; 
+            color: white; 
+            border-color: #2563eb;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+        }
+
+        /* Progress Bar Animation */
+        .progress-fill { transition: width 0.6s cubic-bezier(0.17, 0.67, 0.83, 0.67); }
+        
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-md w-full bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-100">
+        
+        <div class="bg-slate-900 p-6 text-white">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="bg-blue-600 p-2 rounded-lg">
+                    <i data-lucide="pie-chart" size="20"></i>
+                </div>
+                <h2 class="text-xl font-bold">Cost Breakdown</h2>
+            </div>
+            
+            <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-2">Target Project Budget</label>
+            <div class="relative">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-2xl font-bold text-slate-500">£</span>
+                <input type="number" id="budget-input" value="50000" oninput="updateBreakdown()" 
+                    class="w-full bg-slate-800 border-none rounded-2xl py-4 pl-10 pr-4 text-3xl font-bold text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+            </div>
+        </div>
+
+        <div class="p-6 bg-white">
+            <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-3 text-center">Project Specification</label>
+            <div class="grid grid-cols-3 gap-2 mb-8">
+                <button onclick="setComplexity('standard')" id="btn-standard" class="complexity-btn active py-2 px-1 rounded-xl text-xs font-semibold">Standard</button>
+                <button onclick="setComplexity('complex')" id="btn-complex" class="complexity-btn py-2 px-1 rounded-xl text-xs font-semibold">Complex</button>
+                <button onclick="setComplexity('bespoke')" id="btn-bespoke" class="complexity-btn py-2 px-1 rounded-xl text-xs font-semibold">Bespoke</button>
+            </div>
+
+            <div class="space-y-6">
+                <div class="breakdown-row" data-percent="20">
+                    <div class="flex justify-between text-sm mb-2">
+                        <span class="text-slate-600 font-medium">Groundworks & Foundations</span>
+                        <span class="font-bold text-slate-900" id="val-ground">£10,000</span>
+                    </div>
+                    <div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                        <div id="bar-ground" class="progress-fill h-full bg-blue-600" style="width: 20%"></div>
+                    </div>
+                </div>
+
+                <div class="breakdown-row" data-percent="30">
+                    <div class="flex justify-between text-sm mb-2">
+                        <span class="text-slate-600 font-medium">Structure & Steelwork</span>
+                        <span class="font-bold text-slate-900" id="val-steel">£15,000</span>
+                    </div>
+                    <div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                        <div id="bar-steel" class="progress-fill h-full bg-slate-800" style="width: 30%"></div>
+                    </div>
+                </div>
+
+                <div class="breakdown-row" data-percent="35">
+                    <div class="flex justify-between text-sm mb-2">
+                        <span class="text-slate-600 font-medium">Labour & Management</span>
+                        <span class="font-bold text-slate-900" id="val-labour">£17,500</span>
+                    </div>
+                    <div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                        <div id="bar-labour" class="progress-fill h-full bg-blue-400" style="width: 35%"></div>
+                    </div>
+                </div>
+
+                <div class="breakdown-row" data-percent="15">
+                    <div class="flex justify-between text-sm mb-2">
+                        <span class="text-slate-600 font-medium">Finishes & Contingency</span>
+                        <span class="font-bold text-slate-900" id="val-finish">£7,500</span>
+                    </div>
+                    <div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                        <div id="bar-finish" class="progress-fill h-full bg-slate-400" style="width: 15%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="mt-8 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-2xl flex items-center justify-center gap-2 transition-all group">
+                Full Project Estimate
+                <i data-lucide="arrow-right" size="18" class="group-hover:translate-x-1 transition-transform"></i>
+            </button>
+            <p class="text-center text-[10px] text-slate-400 mt-4 italic">
+                *Estimates based on current UK material averages.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        let currentComplexity = 'standard';
+        
+        // Ratios: Ground, Steel, Labour, Finish
+        const ratios = {
+            standard: [0.20, 0.30, 0.35, 0.15],
+            complex: [0.25, 0.35, 0.30, 0.10],
+            bespoke: [0.15, 0.25, 0.35, 0.25]
+        };
+
+        function setComplexity(type) {
+            currentComplexity = type;
+            
+            // UI Update for Buttons
+            document.querySelectorAll('.complexity-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById('btn-' + type).classList.add('active');
+            
+            updateBreakdown();
+        }
+
+        function updateBreakdown() {
+            const budget = parseFloat(document.getElementById('budget-input').value) || 0;
+            const currentRatio = ratios[currentComplexity];
+
+            // Values
+            const vals = {
+                ground: budget * currentRatio[0],
+                steel: budget * currentRatio[1],
+                labour: budget * currentRatio[2],
+                finish: budget * currentRatio[3]
+            };
+
+            // Update Text
+            document.getElementById('val-ground').innerText = '£' + Math.round(vals.ground).toLocaleString();
+            document.getElementById('val-steel').innerText = '£' + Math.round(vals.steel).toLocaleString();
+            document.getElementById('val-labour').innerText = '£' + Math.round(vals.labour).toLocaleString();
+            document.getElementById('val-finish').innerText = '£' + Math.round(vals.finish).toLocaleString();
+
+            // Update Progress Bars (Blue animation movement)
+            document.getElementById('bar-ground').style.width = (currentRatio[0] * 100) + '%';
+            document.getElementById('bar-steel').style.width = (currentRatio[1] * 100) + '%';
+            document.getElementById('bar-labour').style.width = (currentRatio[2] * 100) + '%';
+            document.getElementById('bar-finish').style.width = (currentRatio[3] * 100) + '%';
+        }
+
+        // Initialize
+        lucide.createIcons();
+        updateBreakdown();
+    </script>
+</body>
+</html>

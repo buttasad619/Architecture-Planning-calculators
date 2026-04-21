@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BuildCost UK — Project Cost Calculator</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+
+  <style>
+    :root {
+      --primary:     rgb(12, 97, 223);
+      --primary-rgb: 12, 97, 223;
+      --primary-lt:  #e8f1ff;
+      --primary-mid: #2f74e6;
+      --dark:        #1c1917;
+      --muted:       #78716c;
+      --border:      #e7e5e4;
+      --bg:          #fafaf9;
+      --card-bg:     #ffffff;
+      --serif:       'Playfair Display', Georgia, serif;
+      --sans:        'Inter', system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── NAV ── */
+    .site-nav {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .brand-logo {
+      width: 40px; height: 40px;
+      background: var(--primary);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 18px;
+    }
+    .brand-name {
+      font-family: var(--serif);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--dark);
+      text-decoration: none;
+    }
+    .btn-primary-custom {
+      background: var(--primary);
+      border: none;
+      color: #fff;
+      border-radius: 50px;
+      padding: 0.5rem 1.4rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn-primary-custom:hover  { background: #0a52c2; color: #fff; }
+    .btn-primary-custom:active { transform: scale(0.97); }
+
+    /* ── HERO ── */
+    .hero { padding: 4.5rem 1rem 3rem; text-align: center; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--primary-lt); color: var(--primary);
+      border-radius: 50px; padding: 0.35rem 0.9rem;
+      font-size: 0.82rem; font-weight: 600; margin-bottom: 1.5rem;
+    }
+    .hero h1 {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      line-height: 1.15;
+      font-weight: 800;
+      color: var(--dark);
+      margin-bottom: 1rem;
+    }
+    .hero p {
+      font-size: 1.1rem; color: var(--muted);
+      max-width: 540px; margin: 0 auto 2rem;
+      line-height: 1.7;
+    }
+    .trust-badges {
+      display: flex; flex-wrap: wrap; justify-content: center;
+      gap: 1.5rem; font-size: 0.9rem; color: var(--muted);
+    }
+    .trust-badges span {
+      display: flex; align-items: center; gap: 6px;
+    }
+    .trust-badges i { color: var(--primary); font-size: 1rem; }
+
+    /* ── CARD ── */
+    .calc-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 8px 40px rgba(var(--primary-rgb), 0.06);
+      overflow: hidden;
+    }
+    .calc-card-header {
+      background: #f5f4f2;
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.75rem;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .calc-card-header h2 {
+      font-family: var(--serif);
+      font-size: 1.2rem; font-weight: 700; margin: 0;
+    }
+    .calc-card-header span { font-size: 0.82rem; color: var(--muted); }
+    .calc-card-body { padding: 2rem 1.75rem; }
+
+    /* ── STEP LABEL ── */
+    .step-label {
+      font-size: 0.95rem; font-weight: 600; color: var(--dark);
+      display: flex; align-items: center; gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .step-num {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--primary-lt); color: var(--primary);
+      font-size: 0.7rem; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ── OPTION CARDS ── */
+    .option-grid { display: grid; gap: 0.75rem; }
+    .option-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .option-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+
+    .opt-card {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      background: var(--card-bg);
+      position: relative;
+      text-align: left;
+      width: 100%;
+    }
+    .opt-card:hover { border-color: rgba(var(--primary-rgb), 0.4); background: #fdf8f6; }
+    .opt-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-lt);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    .opt-card .opt-icon {
+      font-size: 1.4rem; color: var(--muted);
+      margin-bottom: 0.6rem; display: block;
+      transition: color 0.18s;
+    }
+    .opt-card.selected .opt-icon,
+    .opt-card:hover .opt-icon { color: var(--primary); }
+    .opt-card .opt-label { font-weight: 600; font-size: 0.92rem; color: var(--dark); }
+    .opt-card .opt-sub   { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .opt-card .check-badge {
+      position: absolute; top: 10px; right: 10px;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--primary); color: #fff;
+      font-size: 0.65rem;
+      display: none; align-items: center; justify-content: center;
+    }
+    .opt-card.selected .check-badge { display: flex; }
+
+    /* ── AREA INPUT ── */
+    .area-input-wrap { position: relative; max-width: 200px; }
+    .area-input-wrap input {
+      padding-right: 2.5rem;
+      height: 48px; font-size: 1.1rem; font-weight: 600;
+      border: 1.5px solid var(--border); border-radius: 12px;
+      outline: none; width: 100%;
+      padding-left: 1rem;
+      transition: border-color 0.15s;
+    }
+    .area-input-wrap input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(var(--primary-rgb),0.12); }
+    .area-suffix {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      font-size: 0.85rem; color: var(--muted); font-weight: 500; pointer-events: none;
+    }
+    .quick-btn {
+      height: 48px; padding: 0 1rem; border-radius: 12px;
+      border: 1.5px solid var(--border); background: #f5f4f2;
+      font-size: 0.85rem; font-weight: 600; color: var(--muted);
+      cursor: pointer; transition: all 0.15s;
+    }
+    .quick-btn:hover   { border-color: var(--primary); color: var(--primary); background: var(--primary-lt); }
+    .quick-btn.active  { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* ── SELECT ── */
+    .region-select {
+      height: 52px; border-radius: 12px;
+      border: 1.5px solid var(--border);
+      font-size: 0.95rem; font-weight: 500;
+      padding: 0 1rem; width: 100%;
+      background: var(--card-bg);
+      color: var(--dark);
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath fill='%2378716c' d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .region-select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(var(--primary-rgb),0.12); outline: none; }
+
+    /* ── CONTACT FORM ── */
+    .lead-input {
+      height: 52px; border-radius: 12px;
+      border: 1.5px solid var(--border);
+      font-size: 0.95rem; font-weight: 500;
+      padding: 0 1rem; width: 100%;
+      background: var(--card-bg);
+      color: var(--dark);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .lead-input::placeholder { color: #a8a29e; font-weight: 500; }
+    .lead-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(var(--primary-rgb),0.12); outline: none; }
+    .consent-wrap {
+      background: #f5f4f2;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.9rem 1rem;
+    }
+    .consent-wrap a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .consent-wrap a:hover { text-decoration: underline; }
+
+    /* ── CALCULATE BUTTON ── */
+    .btn-calculate {
+      width: 100%; height: 60px; border-radius: 14px;
+      background: var(--primary); border: none; color: #fff;
+      font-size: 1.05rem; font-weight: 700; letter-spacing: 0.01em;
+      cursor: pointer; transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 6px 20px rgba(var(--primary-rgb), 0.28);
+    }
+    .btn-calculate:hover   { background: #0a52c2; transform: scale(1.01); }
+    .btn-calculate:active  { transform: scale(0.98); }
+    .btn-calculate:disabled {
+      background: #e7e5e4; color: #a8a29e; box-shadow: none;
+      cursor: not-allowed; transform: none;
+    }
+
+    /* ── RESULTS ── */
+    #results-section {
+      display: none;
+      animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    #results-section.show { display: block; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(32px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .results-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(var(--primary-rgb), 0.08);
+    }
+    .results-hero {
+      background: linear-gradient(135deg, var(--primary-lt) 0%, #eef5ff 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+    .results-hero .label {
+      font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--primary); margin-bottom: 1rem;
+    }
+    .results-hero .total-range {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 7vw, 3.8rem);
+      font-weight: 800; color: var(--dark); line-height: 1.1;
+    }
+    .results-hero .disclaimer {
+      font-size: 0.82rem; color: var(--muted); margin-top: 1rem; max-width: 420px; margin-left: auto; margin-right: auto;
+    }
+
+    .results-body { padding: 2rem 1.75rem; }
+
+    /* Bar chart rows */
+    .breakdown-row { margin-bottom: 1.4rem; }
+    .breakdown-row .row-top {
+      display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px;
+    }
+    .breakdown-row .row-label {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .dot {
+      width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;
+    }
+    .dot-1 { background: var(--primary); }
+    .dot-2 { background: #e8923f; }
+    .dot-3 { background: #60a5fa; }
+    .dot-4 { background: #a78bfa; }
+
+    .row-name  { font-weight: 600; font-size: 0.9rem; }
+    .row-desc  { font-size: 0.75rem; color: var(--muted); }
+    .row-range { font-size: 0.88rem; font-weight: 600; white-space: nowrap; }
+    .bar-track {
+      height: 8px; border-radius: 99px;
+      background: #f5f4f2; overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%; border-radius: 99px;
+      transition: width 1s cubic-bezier(0.16, 1, 0.3, 1);
+      width: 0;
+    }
+    .bar-fill-1 { background: var(--primary); }
+    .bar-fill-2 { background: #e8923f; }
+    .bar-fill-3 { background: #60a5fa; }
+    .bar-fill-4 { background: #a78bfa; }
+
+    /* Table */
+    .breakdown-table {
+      width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 1.5rem;
+    }
+    .breakdown-table thead tr { background: #f5f4f2; }
+    .breakdown-table th {
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--muted); padding: 0.65rem 1rem; text-align: left; border: none;
+    }
+    .breakdown-table th:last-child,
+    .breakdown-table td:last-child { text-align: right; }
+    .breakdown-table td {
+      padding: 0.75rem 1rem; border-top: 1px solid var(--border);
+      color: var(--dark); font-weight: 500;
+    }
+    .breakdown-table tr.total-row {
+      background: var(--primary-lt);
+    }
+    .breakdown-table tr.total-row td { font-weight: 700; color: var(--primary); border-top: 2px solid rgba(var(--primary-rgb),0.2); }
+
+    /* Alert */
+    .party-wall-alert {
+      border-radius: 12px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      padding: 0.9rem 1.1rem;
+      display: flex; gap: 0.75rem;
+      font-size: 0.85rem; color: #92400e;
+      margin-top: 1.25rem;
+    }
+    .party-wall-alert i { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+
+    /* CTA block */
+    .cta-block {
+      background: #f5f4f2;
+      border-top: 1px solid var(--border);
+      padding: 2.5rem 2rem;
+      text-align: center;
+    }
+    .cta-block h3 { font-family: var(--serif); font-size: 1.6rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .cta-block p  { color: var(--muted); font-size: 0.92rem; margin-bottom: 1.5rem; }
+    .btn-cta-primary {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--primary); color: #fff; border: none;
+      border-radius: 50px; padding: 0.85rem 2rem;
+      font-weight: 700; font-size: 0.95rem;
+      cursor: pointer; transition: all 0.2s;
+      box-shadow: 0 6px 20px rgba(var(--primary-rgb), 0.28);
+    }
+    .btn-cta-primary:hover { background: #0a52c2; transform: scale(1.02); }
+    .btn-cta-secondary {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: transparent; color: var(--primary);
+      border: 2px solid var(--primary);
+      border-radius: 50px; padding: 0.8rem 2rem;
+      font-weight: 600; font-size: 0.95rem;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .btn-cta-secondary:hover { background: var(--primary-lt); }
+
+    /* ── FOOTER ── */
+    .site-footer {
+      background: var(--card-bg); border-top: 1px solid var(--border);
+      padding: 2.5rem 1rem; margin-top: auto;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 576px) {
+      .option-grid.cols-3 { grid-template-columns: 1fr; }
+      .option-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+      .calc-card-body { padding: 1.25rem 1rem; }
+      .results-body { padding: 1.5rem 1rem; }
+      .cta-block { padding: 2rem 1rem; }
+      .btn-cta-primary, .btn-cta-secondary { width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ── NAVBAR ── -->
+  <nav class="site-nav">
+    <div class="container" style="max-width:1100px">
+      <div class="d-flex align-items-center justify-content-between py-3">
+        <a href="#" class="d-flex align-items-center gap-2 text-decoration-none">
+          <div class="brand-logo"><i class="bi bi-building"></i></div>
+          <span class="brand-name">Plensing</span>
+        </a>
+        <div class="d-flex align-items-center gap-3">
+          <span class="d-none d-sm-inline-flex align-items-center gap-1 text-muted" style="font-size:0.85rem;font-weight:500">
+            <i class="bi bi-check-circle-fill" style="color:var(--primary)"></i> 2025 Cost Data
+          </span>
+          <button class="btn-primary-custom">Get a Quote</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="flex-grow-1">
+
+    <!-- ── HERO ── -->
+    <section class="hero">
+      <div class="container" style="max-width:700px">
+        <div class="hero-badge">
+          <i class="bi bi-graph-up-arrow"></i>
+          Accurate estimates based on real market data
+        </div>
+        <h1>Estimate your project costs<br>with confidence.</h1>
+        <p>A premium estimation tool for UK homeowners. Plan your loft conversion or extension with calm authority and precision.</p>
+        <div class="trust-badges">
+          <span><i class="bi bi-shield-fill-check"></i> Used by 5,000+ homeowners</span>
+          <span><i class="bi bi-geo-alt-fill"></i> All UK regions covered</span>
+          <span><i class="bi bi-calculator-fill"></i> Instant breakdown</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── CALCULATOR ── -->
+    <section class="pb-5 px-2">
+      <div class="container" style="max-width:800px">
+        <div class="calc-card">
+          <div class="calc-card-header">
+            <h2>Project Details</h2>
+            <span>Step-by-step</span>
+          </div>
+          <div class="calc-card-body">
+
+            <!-- Step 1: Property Type -->
+            <div class="mb-4">
+              <div class="step-label">
+                <span class="step-num">1</span> Property Type
+              </div>
+              <div class="option-grid cols-3" id="propertyGrid">
+                <button class="opt-card" data-group="property" data-value="Terraced">
+                  <span class="check-badge"><i class="bi bi-check"></i></span>
+                  <i class="bi bi-houses opt-icon"></i>
+                  <div class="opt-label">Terraced</div>
+                  <div class="opt-sub">Mid-terrace</div>
+                </button>
+                <button class="opt-card" data-group="property" data-value="Semi-Detached">
+                  <span class="check-badge"><i class="bi bi-check"></i></span>
+                  <i class="bi bi-house-fill opt-icon"></i>
+                  <div class="opt-label">Semi-Detached</div>
+                  <div class="opt-sub">One shared wall</div>
+                </button>
+                <button class="opt-card" data-group="property" data-value="Detached">
+                  <span class="check-badge"><i class="bi bi-check"></i></span>
+                  <i class="bi bi-house opt-icon"></i>
+                  <div class="opt-label">Detached</div>
+                  <div class="opt-sub">No shared walls</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Step 2: Project Type -->
+            <div class="mb-4">
+              <div class="step-label">
+                <span class="step-num">2</span> Project Type
+              </div>
+              <div class="option-grid cols-3" id="projectGrid">
+                <button class="opt-card" data-group="project" data-value="Loft Conversion">
+                  <span class="check-badge"><i class="bi bi-check"></i></span>
+                  <i class="bi bi-building-up opt-icon"></i>
+                  <div class="opt-label">Loft Conversion</div>
+                  <div class="opt-sub">Roof space</div>
+                </button>
+                <button class="opt-card" data-group="project" data-value="Extension">
+                  <span class="check-badge"><i class="bi bi-check"></i></span>
+                  <i class="bi bi-bounding-box-circles opt-icon"></i>
+                  <div class="opt-label">Extension</div>
+                  <div class="opt-sub">Rear or side</div>
+                </button>
+                <button class="opt-card" data-group="project" data-value="Conversion">
+                  <span class="check-badge"><i class="bi bi-check"></i></span>
+                  <i class="bi bi-arrows-angle-expand opt-icon"></i>
+                  <div class="opt-label">Conversion</div>
+                  <div class="opt-sub">Garage / basement</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Step 3: Area -->
+            <div class="mb-4">
+              <div class="step-label">
+                <span class="step-num">3</span> Floor Area
+              </div>
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                <div class="area-input-wrap">
+                  <input type="number" id="areaInput" min="1" placeholder="e.g. 40" />
+                  <span class="area-suffix">m²</span>
+                </div>
+                <button class="quick-btn" data-area="20">20m²</button>
+                <button class="quick-btn" data-area="35">35m²</button>
+                <button class="quick-btn" data-area="50">50m²</button>
+                <button class="quick-btn" data-area="80">80m²</button>
+              </div>
+            </div>
+
+            <!-- Step 4 & 5: Region + Finish -->
+            <div class="row g-4 mb-4">
+              <div class="col-md-6">
+                <div class="step-label">
+                  <span class="step-num">4</span> UK Region
+                </div>
+                <select class="region-select" id="regionSelect">
+                  <option value="">Select region</option>
+                  <option value="London">London</option>
+                  <option value="South East">South East</option>
+                  <option value="South West">South West</option>
+                  <option value="Midlands">Midlands</option>
+                  <option value="North England">North England</option>
+                  <option value="Scotland">Scotland</option>
+                  <option value="Wales">Wales</option>
+                  <option value="Northern Ireland">Northern Ireland</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <div class="step-label">
+                  <span class="step-num">5</span> Finish Level
+                </div>
+                <div class="option-grid cols-2" id="finishGrid">
+                  <button class="opt-card" data-group="finish" data-value="Basic">
+                    <span class="check-badge"><i class="bi bi-check"></i></span>
+                    <i class="bi bi-tools opt-icon"></i>
+                    <div class="opt-label">Basic</div>
+                    <div class="opt-sub">Standard materials</div>
+                  </button>
+                  <button class="opt-card" data-group="finish" data-value="Premium">
+                    <span class="check-badge"><i class="bi bi-check"></i></span>
+                    <i class="bi bi-stars opt-icon"></i>
+                    <div class="opt-label">Premium</div>
+                    <div class="opt-sub">High-spec finishes</div>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Calculate Button -->
+            <div class="pt-2">
+              <button class="btn-calculate" id="calcBtn" disabled>
+                Calculate Estimated Cost <i class="bi bi-arrow-right"></i>
+              </button>
+              <p class="text-center mt-3 mb-0" id="calcHint" style="font-size:0.83rem;color:var(--muted)">
+                Please enter your details to start the calculator.
+              </p>
+            </div>
+
+          </div><!-- /calc-card-body -->
+        </div><!-- /calc-card -->
+      </div>
+    </section>
+
+    <!-- ── LEAD CAPTURE MODAL ── -->
+    <div class="modal fade" id="leadModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 18px; overflow: hidden;">
+          <div class="modal-header" style="background: var(--card-bg); border-bottom: 1px solid var(--border);">
+            <div>
+              <div class="fw-bold" style="font-family: var(--serif); font-size: 1.25rem;">One last step</div>
+              <div style="color: var(--muted); font-size: 0.88rem;">Enter your details to view your estimate</div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+
+          <form id="leadForm" novalidate>
+            <div class="modal-body" style="padding: 1.25rem;">
+              <div class="row g-3">
+                <div class="col-12">
+                  <input class="lead-input" id="leadName" name="name" type="text" autocomplete="name" placeholder="Full name" required />
+                </div>
+                <div class="col-12">
+                  <input class="lead-input" id="leadPhone" name="phone" type="tel" autocomplete="tel" placeholder="Phone number" required />
+                </div>
+                <div class="col-12">
+                  <input class="lead-input" id="leadEmail" name="email" type="email" autocomplete="email" placeholder="Email address" required />
+                </div>
+              </div>
+
+              <div class="consent-wrap mt-3">
+                <div class="form-check m-0">
+                  <input class="form-check-input" type="checkbox" id="marketingConsent" required />
+                  <label class="form-check-label" for="marketingConsent" style="font-size:0.9rem; color: var(--dark);">
+                    I agree to the UK Privacy Policy and I consent to my details being used to contact me about quotes and marketing.
+                  </label>
+                </div>
+                <div style="font-size:0.8rem;color:var(--muted);margin-top:0.35rem;">
+                  You can withdraw consent at any time.
+                </div>
+              </div>
+            </div>
+
+            <div class="modal-footer" style="border-top: 1px solid var(--border); padding: 1rem 1.25rem;">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 999px; padding: 0.55rem 1.1rem;">
+                Cancel
+              </button>
+              <button type="submit" class="btn-primary-custom" style="padding: 0.6rem 1.25rem;">
+                Continue to estimate <i class="bi bi-arrow-right"></i>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── RESULTS ── -->
+    <section id="results-section" class="pb-5 px-2">
+      <div class="container" style="max-width:900px">
+
+        <div class="text-center mb-4">
+          <h2 class="fw-bold mb-1" style="font-family:var(--serif);font-size:2rem">Your Estimated Cost</h2>
+          <p class="text-muted">Based on current market rates for your selections</p>
+        </div>
+
+        <div class="results-card">
+
+          <!-- Total range banner -->
+          <div class="results-hero">
+            <div class="label">Estimated Total Range</div>
+            <div class="total-range" id="totalRange">—</div>
+            <div class="disclaimer">This is an indicative estimate. Actual costs will vary based on site conditions, exact specifications, and chosen contractor.</div>
+          </div>
+
+          <!-- Breakdown bars + table -->
+          <div class="results-body">
+            <h3 class="fw-semibold mb-4" style="font-family:var(--serif);font-size:1.25rem">Cost Breakdown</h3>
+
+            <!-- Construction -->
+            <div class="breakdown-row" id="row-construction">
+              <div class="row-top">
+                <div class="row-label">
+                  <span class="dot dot-1"></span>
+                  <div>
+                    <div class="row-name">Construction</div>
+                    <div class="row-desc">Materials, labour, site setup</div>
+                  </div>
+                </div>
+                <div class="row-range" id="range-construction">—</div>
+              </div>
+              <div class="bar-track"><div class="bar-fill bar-fill-1" id="bar-construction"></div></div>
+            </div>
+
+            <!-- Design -->
+            <div class="breakdown-row">
+              <div class="row-top">
+                <div class="row-label">
+                  <span class="dot dot-2"></span>
+                  <div>
+                    <div class="row-name">Design &amp; Planning</div>
+                    <div class="row-desc">Architectural drawings, planning permission</div>
+                  </div>
+                </div>
+                <div class="row-range" id="range-design">—</div>
+              </div>
+              <div class="bar-track"><div class="bar-fill bar-fill-2" id="bar-design"></div></div>
+            </div>
+
+            <!-- Structural -->
+            <div class="breakdown-row">
+              <div class="row-top">
+                <div class="row-label">
+                  <span class="dot dot-3"></span>
+                  <div>
+                    <div class="row-name">Structural Engineering</div>
+                    <div class="row-desc">Calculations, building control</div>
+                  </div>
+                </div>
+                <div class="row-range" id="range-structural">—</div>
+              </div>
+              <div class="bar-track"><div class="bar-fill bar-fill-3" id="bar-structural"></div></div>
+            </div>
+
+            <!-- Party Wall (hidden by default) -->
+            <div class="breakdown-row" id="row-partywall" style="display:none">
+              <div class="row-top">
+                <div class="row-label">
+                  <span class="dot dot-4"></span>
+                  <div>
+                    <div class="row-name">Party Wall Costs</div>
+                    <div class="row-desc">Agreements with neighbours</div>
+                  </div>
+                </div>
+                <div class="row-range" id="range-partywall">—</div>
+              </div>
+              <div class="bar-track"><div class="bar-fill bar-fill-4" id="bar-partywall"></div></div>
+            </div>
+
+            <!-- Summary table -->
+            <table class="breakdown-table">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>Low Estimate</th>
+                  <th>High Estimate</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+
+            <!-- Party wall alert -->
+            <div class="party-wall-alert" id="partyWallAlert" style="display:none">
+              <i class="bi bi-exclamation-triangle-fill" style="color:#d97706"></i>
+              <div>
+                <strong>Party Wall Notice.</strong> As your property is attached, you will likely need Party Wall agreements with neighbours. Costs vary based on the number of affected neighbours and whether they consent or dissent.
+              </div>
+            </div>
+          </div>
+
+          <!-- CTA -->
+          <div class="cta-block">
+            <h3>Ready to take the next step?</h3>
+            <p>Get a comprehensive, site-specific quote from our panel of vetted contractors.</p>
+            <div class="d-flex flex-column flex-sm-row justify-content-center gap-3">
+              <button class="btn-cta-primary">
+                <i class="bi bi-clipboard2-check"></i> Get a Detailed Quote from Our Experts
+              </button>
+              <button class="btn-cta-secondary">
+                <i class="bi bi-calendar2-check"></i> Book a Free Consultation
+              </button>
+            </div>
+          </div>
+
+        </div><!-- /results-card -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── FOOTER ── -->
+  <footer class="site-footer">
+    <div class="container" style="max-width:1100px">
+      <div class="d-flex flex-column flex-md-row align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-2" style="opacity:0.8">
+          <i class="bi bi-building" style="color:var(--primary)"></i>
+          <span style="font-family:var(--serif);font-weight:700;font-size:1rem">Plensing</span>
+        </div>
+        <p class="mb-0 text-muted text-center" style="font-size:0.82rem;max-width:420px">
+          Estimates provided are for guidance only and do not constitute a formal quotation. Costs exclude VAT where applicable.
+        </p>
+        <div class="text-muted" style="font-size:0.82rem">
+          &copy; <span id="year"></span> Plensing. All rights reserved.
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // ── DATA ──────────────────────────────────────────────────────────────────
+    const BASE_RATES = {
+      'Loft Conversion': { min: 1400, max: 2200 },
+      'Extension':       { min: 1600, max: 2500 },
+      'Conversion':      { min: 1200, max: 1900 },
+    };
+    const PROPERTY_MULT = { 'Terraced': 1.0, 'Semi-Detached': 1.05, 'Detached': 1.10 };
+    const REGION_MULT   = {
+      'London': 1.45, 'South East': 1.25, 'South West': 1.10,
+      'Midlands': 1.0, 'North England': 0.90,
+      'Scotland': 0.95, 'Wales': 0.88, 'Northern Ireland': 0.85,
+    };
+    const FINISH_MULT   = { 'Basic': 1.0, 'Premium': 1.35 };
+    const PARTY_WALL_TYPES = ['Terraced', 'Semi-Detached'];
+
+    // ── STATE ─────────────────────────────────────────────────────────────────
+    const state = { property: null, project: null, area: null, region: null, finish: null };
+
+    // ── FORMAT ────────────────────────────────────────────────────────────────
+    const fmt = n => new Intl.NumberFormat('en-GB', {
+      style: 'currency', currency: 'GBP', maximumFractionDigits: 0
+    }).format(n);
+
+    const fmtRange = (lo, hi) => lo === 0 ? '—' : `${fmt(lo)} – ${fmt(hi)}`;
+
+    // ── OPTION CARDS ──────────────────────────────────────────────────────────
+    document.querySelectorAll('.opt-card').forEach(card => {
+      card.addEventListener('click', () => {
+        if (!leadCaptured) return;
+        const group = card.dataset.group;
+        const value = card.dataset.value;
+
+        // Deselect siblings
+        document.querySelectorAll(`.opt-card[data-group="${group}"]`)
+          .forEach(c => c.classList.remove('selected'));
+
+        card.classList.add('selected');
+        state[group] = value;
+        checkReady();
+      });
+    });
+
+    // ── AREA INPUT ────────────────────────────────────────────────────────────
+    const areaInput = document.getElementById('areaInput');
+    areaInput.addEventListener('input', () => {
+      if (!leadCaptured) return;
+      const v = parseInt(areaInput.value);
+      state.area = (!isNaN(v) && v > 0) ? v : null;
+      // Deselect quick buttons
+      document.querySelectorAll('.quick-btn').forEach(b => b.classList.remove('active'));
+      checkReady();
+    });
+
+    document.querySelectorAll('.quick-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!leadCaptured) return;
+        const v = parseInt(btn.dataset.area);
+        state.area = v;
+        areaInput.value = v;
+        document.querySelectorAll('.quick-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        checkReady();
+      });
+    });
+
+    // ── REGION SELECT ─────────────────────────────────────────────────────────
+    document.getElementById('regionSelect').addEventListener('change', e => {
+      if (!leadCaptured) return;
+      state.region = e.target.value || null;
+      checkReady();
+    });
+
+    // ── LEAD MODAL ────────────────────────────────────────────────────────────
+    const leadModalEl = document.getElementById('leadModal');
+    const leadModal = new bootstrap.Modal(leadModalEl, { backdrop: 'static' });
+    const leadForm = document.getElementById('leadForm');
+    const leadNameEl = document.getElementById('leadName');
+    const leadPhoneEl = document.getElementById('leadPhone');
+    const leadEmailEl = document.getElementById('leadEmail');
+    const marketingConsentEl = document.getElementById('marketingConsent');
+    let leadCaptured = false;
+
+    const calcControls = [
+      ...document.querySelectorAll('.opt-card'),
+      ...document.querySelectorAll('.quick-btn'),
+      document.getElementById('areaInput'),
+      document.getElementById('regionSelect'),
+      document.getElementById('calcBtn'),
+    ].filter(Boolean);
+
+    function setCalculatorEnabled(enabled) {
+      calcControls.forEach(el => {
+        if (el.id === 'calcBtn') return; // handled by checkReady()
+        if ('disabled' in el) el.disabled = !enabled;
+      });
+
+      if (!enabled) {
+        // Clear selections/state so the user starts fresh after consent.
+        document.querySelectorAll('.opt-card').forEach(c => c.classList.remove('selected'));
+        document.querySelectorAll('.quick-btn').forEach(b => b.classList.remove('active'));
+        areaInput.value = '';
+        document.getElementById('regionSelect').value = '';
+        state.property = null;
+        state.project = null;
+        state.area = null;
+        state.region = null;
+        state.finish = null;
+      }
+    }
+
+    // ── ENABLE / DISABLE BUTTON ───────────────────────────────────────────────
+    function checkReady() {
+      const ready = !!(leadCaptured && state.property && state.project && state.area && state.region && state.finish);
+      const btn  = document.getElementById('calcBtn');
+      const hint = document.getElementById('calcHint');
+      btn.disabled  = !ready;
+      hint.style.display = ready ? 'none' : 'block';
+      hint.textContent = leadCaptured
+        ? 'Please complete all fields above to get your estimate.'
+        : 'Please enter your details to start the calculator.';
+    }
+
+    // ── CALCULATE ─────────────────────────────────────────────────────────────
+    document.getElementById('calcBtn').addEventListener('click', () => {
+      const { property, project, area, region, finish } = state;
+      if (!property || !project || !area || !region || !finish) return;
+
+      if (!leadCaptured) {
+        leadModal.show();
+        setTimeout(() => leadNameEl.focus(), 150);
+        return;
+      }
+
+      calculateCore();
+    });
+
+    leadForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!leadNameEl.value.trim()) { leadNameEl.reportValidity(); return; }
+      if (!leadPhoneEl.value.trim()) { leadPhoneEl.reportValidity(); return; }
+      if (!leadEmailEl.checkValidity()) { leadEmailEl.reportValidity(); return; }
+      if (!marketingConsentEl.checked) { marketingConsentEl.reportValidity(); return; }
+
+      leadCaptured = true;
+      leadModal.hide();
+      setCalculatorEnabled(true);
+      checkReady();
+    });
+
+    // Start gated: show modal and disable calculator.
+    setCalculatorEnabled(false);
+    checkReady();
+    setTimeout(() => {
+      leadModal.show();
+      setTimeout(() => leadNameEl.focus(), 150);
+    }, 100);
+
+    function calculateCore() {
+      const { property, project, area, region, finish } = state;
+      if (!property || !project || !area || !region || !finish) return;
+
+      const base   = BASE_RATES[project];
+      const mult   = PROPERTY_MULT[property] * REGION_MULT[region] * FINISH_MULT[finish];
+
+      const cMin = Math.round(base.min * area * mult);
+      const cMax = Math.round(base.max * area * mult);
+      const cAvg = (cMin + cMax) / 2;
+
+      const dMin = Math.round(cMin * 0.08);
+      const dMax = Math.round(cMax * 0.10);
+      const dAvg = (dMin + dMax) / 2;
+
+      const sMin = Math.round(cMin * 0.04);
+      const sMax = Math.round(cMax * 0.055);
+      const sAvg = (sMin + sMax) / 2;
+
+      const hasPartyWall = PARTY_WALL_TYPES.includes(property);
+      const pMin = hasPartyWall ? 900  : 0;
+      const pMax = hasPartyWall ? 2500 : 0;
+      const pAvg = (pMin + pMax) / 2;
+
+      const tMin = cMin + dMin + sMin + pMin;
+      const tMax = cMax + dMax + sMax + pMax;
+      const tAvg = (tMin + tMax) / 2;
+
+      // Proportions for bars (based on avg vs total avg)
+      const setPct = (id, avg) => {
+        const pct = tAvg > 0 ? (avg / tAvg) * 100 : 0;
+        const el  = document.getElementById(id);
+        el.style.width = '0';
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => { el.style.width = pct + '%'; });
+        });
+      };
+
+      // Update totals
+      document.getElementById('totalRange').textContent = fmtRange(tMin, tMax);
+
+      // Update ranges
+      document.getElementById('range-construction').textContent = fmtRange(cMin, cMax);
+      document.getElementById('range-design').textContent       = fmtRange(dMin, dMax);
+      document.getElementById('range-structural').textContent   = fmtRange(sMin, sMax);
+      document.getElementById('range-partywall').textContent    = fmtRange(pMin, pMax);
+
+      // Animate bars
+      setPct('bar-construction', cAvg);
+      setPct('bar-design',       dAvg);
+      setPct('bar-structural',   sAvg);
+      setPct('bar-partywall',    pAvg);
+
+      // Party wall row visibility
+      const pwRow   = document.getElementById('row-partywall');
+      const pwAlert = document.getElementById('partyWallAlert');
+      pwRow.style.display   = hasPartyWall ? '' : 'none';
+      pwAlert.style.display = hasPartyWall ? '' : 'none';
+
+      // Summary table
+      const rows = [
+        { label: 'Construction',         min: cMin, max: cMax },
+        { label: 'Design & Planning',     min: dMin, max: dMax },
+        { label: 'Structural Engineering',min: sMin, max: sMax },
+        ...(hasPartyWall ? [{ label: 'Party Wall Costs', min: pMin, max: pMax }] : []),
+        { label: 'TOTAL', min: tMin, max: tMax, isTotal: true },
+      ];
+      document.getElementById('tableBody').innerHTML = rows.map(r => `
+        <tr class="${r.isTotal ? 'total-row' : ''}">
+          <td>${r.label}</td>
+          <td>${fmt(r.min)}</td>
+          <td>${fmt(r.max)}</td>
+        </tr>
+      `).join('');
+
+      // Show & scroll
+      const section = document.getElementById('results-section');
+      section.classList.remove('show');
+      section.style.display = 'none';
+      void section.offsetWidth; // reflow for animation
+      section.style.display = 'block';
+      section.classList.add('show');
+      setTimeout(() => section.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+    }
+
+    // ── MISC ──────────────────────────────────────────────────────────────────
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+
+</body>
+</html>

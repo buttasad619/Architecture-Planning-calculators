@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Structural Feasibility Diagnostic</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+        
+        body { font-family: 'Inter', sans-serif; overflow: hidden; } /* Prevent scroll until unlocked */
+        .mono { font-family: 'JetBrains Mono', monospace; }
+
+        .option-card { cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); border: 2px solid transparent; }
+        .option-card.active { border-color: #2563eb; background-color: #eff6ff; transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.1); }
+        
+        .status-pulse { animation: status-glow 2s infinite; }
+        @keyframes status-glow {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.05); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        /* Lock Styles */
+        #calculator-container.locked {
+            filter: blur(10px);
+            pointer-events: none;
+            user-select: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+
+    <div id="info-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-8 border border-slate-100">
+            <div class="text-center mb-6">
+                <div class="bg-blue-100 w-12 h-12 rounded-2xl flex items-center justify-center mx-auto mb-4 text-blue-600">
+                    <i data-lucide="unlock"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-800">Unlock Diagnostic</h2>
+                <p class="text-slate-500 text-sm mt-2">Enter your details to access the feasibility calculator</p>
+            </div>
+            
+            <form id="lead-form" class="space-y-4">
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 ml-1">Full Name</label>
+                    <input type="text" required class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none transition-all text-slate-700">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 ml-1">Phone Number</label>
+                    <input type="tel" required class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none transition-all text-slate-700">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 ml-1">Email Address</label>
+                    <input type="email" required class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none transition-all text-slate-700">
+                </div>
+                
+                <div class="flex gap-3 pt-2">
+                    <div class="pt-1">
+                        <input type="checkbox" id="privacy" required class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                    </div>
+                    <label for="privacy" class="text-[11px] text-slate-500 leading-snug">
+                        I agree to the UK Privacy Policy and I consent to my details being used to contact me about quotes and marketing. You can withdraw consent at any time.
+                    </label>
+                </div>
+
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-2xl transition-all shadow-lg shadow-blue-200 mt-4 flex items-center justify-center gap-2">
+                    Access Calculator
+                    <i data-lucide="arrow-right" size="18"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div id="calculator-container" class="locked p-4 md:p-12">
+        <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <div class="bg-white rounded-3xl shadow-xl p-8 border border-slate-100">
+                <div class="flex items-center gap-3 mb-8">
+                    <div class="bg-blue-600 p-2 rounded-lg text-white">
+                        <i data-lucide="component"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-800">Structural Feasibility</h2>
+                </div>
+
+                <div class="space-y-6">
+                    <div>
+                        <label class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3 block">Property Era</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div onclick="updateStep('era', 'pre-1900')" id="era-pre-1900" class="option-card active p-4 rounded-2xl bg-slate-50 flex flex-col gap-1">
+                                <span class="font-bold text-slate-700">Pre-1900</span>
+                                <span class="text-[10px] text-slate-500 uppercase">Solid Masonry</span>
+                            </div>
+                            <div onclick="updateStep('era', 'modern')" id="era-modern" class="option-card p-4 rounded-2xl bg-slate-50 flex flex-col gap-1">
+                                <span class="font-bold text-slate-700">Post-1950</span>
+                                <span class="text-[10px] text-slate-500 uppercase">Cavity Wall</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3 block">Proposed Change</label>
+                        <div class="grid grid-cols-1 gap-2">
+                            <div onclick="updateStep('change', 'internal')" id="change-internal" class="option-card active px-5 py-3 rounded-xl bg-slate-50 flex justify-between items-center">
+                                <span class="font-semibold text-slate-700 text-sm">Remove Internal Wall</span>
+                                <i data-lucide="chevron-right" class="text-blue-600" size="18"></i>
+                            </div>
+                            <div onclick="updateStep('change', 'opening')" id="change-opening" class="option-card px-5 py-3 rounded-xl bg-slate-50 flex justify-between items-center">
+                                <span class="font-semibold text-slate-700 text-sm">Large Rear Opening</span>
+                                <i data-lucide="chevron-right" class="text-slate-300" size="18"></i>
+                            </div>
+                            <div onclick="updateStep('change', 'floor')" id="change-floor" class="option-card px-5 py-3 rounded-xl bg-slate-50 flex justify-between items-center">
+                                <span class="font-semibold text-slate-700 text-sm">Adding New Floor</span>
+                                <i data-lucide="chevron-right" class="text-slate-300" size="18"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between p-4 bg-slate-50 rounded-2xl">
+                        <div>
+                            <span class="font-semibold text-slate-700 block text-sm">Likely Load Bearing?</span>
+                            <span class="text-xs text-slate-500 italic uppercase mono tracking-tighter">Structural Integrity Check</span>
+                        </div>
+                        <button onclick="toggleBool('bearing')" id="toggle-bearing" class="w-14 h-8 bg-blue-600 rounded-full p-1 transition-colors duration-300">
+                            <div class="w-6 h-6 bg-white rounded-full shadow-md transition-transform duration-300 transform translate-x-6" id="dot-bearing"></div>
+                        </button>
+                    </div>
+
+                    <div>
+                        <label class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3 block">Roof Structure</label>
+                        <select onchange="updateStep('roof', this.value)" class="w-full bg-slate-100 border-none rounded-xl p-3 text-slate-700 outline-none focus:ring-2 focus:ring-blue-500 font-medium text-sm">
+                            <option value="traditional">Traditional Purlin/Rafter</option>
+                            <option value="truss">Modern Trussed Roof</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 rounded-3xl shadow-2xl p-8 text-white flex flex-col justify-between border border-slate-800">
+                <div>
+                    <div id="status-tag" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-[10px] font-bold uppercase tracking-widest mb-6">
+                        <span class="w-2 h-2 rounded-full bg-blue-500 status-pulse"></span>
+                        Engineering Assessment
+                    </div>
+                    
+                    <h2 id="status-title" class="text-3xl font-bold mb-4">Feasible with Modifications</h2>
+                    <p id="status-desc" class="text-slate-400 leading-relaxed mb-8 text-sm">
+                        Structural viability is likely. However, modern trussed roofs and load-bearing removals require calculated steel members (RSJs).
+                    </p>
+
+                    <div class="bg-slate-800/50 rounded-2xl p-6 border border-slate-700 space-y-4">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-widest">Required Components</h4>
+                        <div class="flex items-center gap-3 text-sm mono text-blue-300" id="req-steel">
+                            <i data-lucide="layers" size="14"></i>
+                            <span>Steel Section (UC/RSJ)</span>
+                        </div>
+                        <div class="flex items-center gap-3 text-sm mono text-emerald-300" id="req-pads">
+                            <i data-lucide="box" size="14"></i>
+                            <span>Concrete Padstones</span>
+                        </div>
+                        <div class="flex items-center gap-3 text-sm mono text-amber-300 hidden" id="req-post">
+                            <i data-lucide="columns" size="14"></i>
+                            <span>Goal-Post Steel Frame</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="mt-10 group w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-5 rounded-2xl flex items-center justify-center gap-3 transition-all">
+                    Get an expert structural assessment
+                    <i data-lucide="drafting-compass" class="group-hover:rotate-45 transition-transform"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- MODAL HANDLING ---
+        document.getElementById('lead-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Hide Modal
+            document.getElementById('info-modal').classList.add('hidden');
+            
+            // Unlock Content
+            document.getElementById('calculator-container').classList.remove('locked');
+            document.body.style.overflow = 'auto';
+            
+            // Re-render icons for the unlocked content
+            lucide.createIcons();
+        });
+
+        // --- CALCULATOR LOGIC ---
+        let state = {
+            era: 'pre-1900',
+            change: 'internal',
+            bearing: true,
+            roof: 'traditional'
+        };
+
+        function updateStep(key, value) {
+            state[key] = value;
+            
+            if(key === 'era' || key === 'change') {
+                const prefix = key === 'era' ? 'era-' : 'change-';
+                document.querySelectorAll(`[id^="${prefix}"]`).forEach(card => {
+                    card.classList.remove('active', 'bg-blue-50', 'border-blue-600');
+                    card.classList.add('bg-slate-50', 'border-transparent');
+                    
+                    const icon = card.querySelector('i');
+                    if (icon) {
+                        icon.classList.remove('text-blue-600');
+                        icon.classList.add('text-slate-300');
+                    }
+                });
+
+                const activeCard = document.getElementById(prefix + value);
+                activeCard.classList.add('active', 'bg-blue-50', 'border-blue-600');
+                activeCard.classList.remove('bg-slate-50', 'border-transparent');
+                
+                const activeIcon = activeCard.querySelector('i');
+                if (activeIcon) {
+                    activeIcon.classList.remove('text-slate-300');
+                    activeIcon.classList.add('text-blue-600');
+                }
+            }
+            evaluate();
+        }
+
+        function toggleBool(key) {
+            state[key] = !state[key];
+            const btn = document.getElementById('toggle-' + key);
+            const dot = document.getElementById('dot-' + key);
+            
+            if(state[key]) {
+                btn.classList.replace('bg-slate-300', 'bg-blue-600');
+                dot.classList.replace('translate-x-0', 'translate-x-6');
+            } else {
+                btn.classList.replace('bg-blue-600', 'bg-slate-300');
+                dot.classList.replace('translate-x-6', 'translate-x-0');
+            }
+            evaluate();
+        }
+
+        function evaluate() {
+            const title = document.getElementById('status-title');
+            const desc = document.getElementById('status-desc');
+            const reqPost = document.getElementById('req-post');
+
+            if (state.change === 'floor') {
+                title.innerText = "Requires Structural Changes";
+                desc.innerHTML = "Adding a new floor requires foundation load-bearing checks and likely **underpinning** or massive **steel support**.";
+                reqPost.classList.remove('hidden');
+            } 
+            else if (state.change === 'opening' || (state.change === 'internal' && state.era === 'pre-1900')) {
+                title.innerText = "Feasible with Modifications";
+                desc.innerHTML = "Opening large sections or removing walls in Victorian/Edwardian homes requires **bespoke steel design** due to solid masonry weight.";
+                reqPost.classList.add('hidden');
+                if(state.change === 'opening') reqPost.classList.remove('hidden');
+            }
+            else if (!state.bearing) {
+                title.innerText = "Highly Feasible";
+                desc.innerHTML = "Non-load bearing changes are generally straightforward. Standard timber reinforcement may still be advised.";
+                reqPost.classList.add('hidden');
+            }
+            else {
+                title.innerText = "Feasible with Modifications";
+                desc.innerHTML = "Standard load-bearing removal. Typical RSJ installation with calculated padstones will be required.";
+                reqPost.classList.add('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        // Init
+        lucide.createIcons();
+        evaluate();
+    </script>
+</body>
+</html>
